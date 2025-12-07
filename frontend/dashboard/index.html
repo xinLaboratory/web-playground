@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dash</title>
+  </head>
+  <body>
+    <h1>this is dashboard</h1>
+
+    <script>
+      (async () => {
+        const token = window.sessionStorage.getItem("token");
+
+        if (token !== undefined && token !== null) {
+          const checkFetch = await (
+            await fetch("http://localhost:3000/api/login/status", {
+              method: "get",
+              headers: new Headers({
+                "content-type": "application/json",
+                "authorization": token
+              }),
+              // body: JSON.stringify({ token: token }),
+            })
+          ).json();
+
+          if (checkFetch.status === 0) {
+            window.location.replace("/");
+          }
+        } else {
+          window.location.replace("/");
+        }
+      })();
+    </script>
+  </body>
+</html>

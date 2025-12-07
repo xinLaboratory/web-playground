@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login</title>
+  </head>
+  <body>
+    <form id="login-form">
+      <input type="text" placeholder="username" id="username" />
+      <input type="password" placeholder="password" id="password" />
+      <button type="submit">Login</button>
+    </form>
+
+    <script>
+      (async () => {
+        const token = window.sessionStorage.getItem("token");
+
+        if (token !== undefined && token !== null) {
+          const checkFetch = await (
+            await fetch("http://localhost:3000/api/login/status", {
+              method: "post",
+              headers: new Headers({
+                "content-type": "application/json",
+              }),
+              body: JSON.stringify({token: token})
+            })
+          ).json();
+
+          if (checkFetch.status === 1) {
+            window.location.replace('/dashboard')
+          }
+        }
+      })();
+
+      document
+        .querySelector("#login-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          // Login
+          const username = document.querySelector("#username").value;
+          const password = document.querySelector("#password").value;
+
+          const loginFetch = await (
+            await fetch("http://localhost:3000/api/login", {
+              method: "post",
+              headers: new Headers({
+                "content-type": "application/json",
+              }),
+              body: JSON.stringify({ username: username, password: password }),
+            })
+          ).json();
+
+          sessionStorage.setItem("token", loginFetch.payload.token);
+          window.location.replace("/dashboard");
+        });
+    </script>
+  </body>
+</html>
